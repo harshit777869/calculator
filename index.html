@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>Calculator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#080c18;--panel:rgba(17,24,43,.82);--panel2:#151d33;--text:#f4f6ff;--muted:#8993ad;--line:rgba(255,255,255,.08);--accent:#a78bfa;--accent2:#5eead4;--key:#1b2540;--shadow:0 30px 90px rgba(0,0,0,.45)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 5%,rgba(124,90,220,.22),transparent 35%),radial-gradient(ellipse at 90% 90%,rgba(35,190,176,.12),transparent 35%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;display:grid;place-items:center;padding:28px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+.app{width:min(1080px,100%);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:18px;position:relative}
+.calculator,.history{background:var(--panel);border:1px solid var(--line);border-radius:30px;box-shadow:var(--shadow);backdrop-filter:blur(24px)}
+.calculator{padding:26px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}.brand{display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#11162a;font-weight:900;font-size:19px;box-shadow:0 8px 24px #8b5cf644}.brand-name{font-weight:800;letter-spacing:.19em;font-size:14px}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.16em;margin-top:3px}.top-actions{display:flex;gap:8px}.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;color:var(--muted);cursor:pointer;font-size:16px;transition:.2s}.icon-btn:hover{color:var(--text);border-color:#a78bfa88;transform:translateY(-2px)}
+.display{min-height:154px;padding:22px 20px 18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));display:flex;flex-direction:column;justify-content:flex-end;text-align:right;overflow:hidden;margin-bottom:18px}.expression{font-family:"DM Mono",monospace;color:var(--muted);font-size:16px;min-height:27px;overflow-wrap:anywhere}.result{font-family:"DM Mono",monospace;font-size:clamp(34px,5vw,52px);font-weight:500;letter-spacing:-.06em;margin-top:9px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.result::-webkit-scrollbar{display:none}.display-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.12em;margin-top:12px;text-transform:uppercase}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.key{height:64px;border:1px solid var(--line);border-radius:17px;background:var(--key);color:var(--text);font-family:Manrope,sans-serif;font-size:17px;font-weight:600;cursor:pointer;transition:transform .14s,background .2s,border .2s;user-select:none}.key:hover{background:#293654;border-color:#ffffff20;transform:translateY(-2px)}.key:active{transform:scale(.96)}.key.utility{color:var(--accent2);background:rgba(94,234,212,.07)}.key.operator{color:#c4b5fd;background:rgba(167,139,250,.11)}.key.equal{background:linear-gradient(135deg,#a78bfa,#5eead4);color:#11162a;border:0;font-size:22px;box-shadow:0 9px 25px #8b5cf633}.key.equal:hover{filter:brightness(1.08)}.key.zero{grid-column:span 2}.key.small{font-size:14px}
+.history{padding:25px;display:flex;flex-direction:column;min-height:100%}.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.history h2{font-size:14px;letter-spacing:.16em;margin:0}.clear{border:0;background:none;color:var(--muted);font:600 11px Manrope;cursor:pointer}.clear:hover{color:#fda4af}.history-list{display:flex;flex-direction:column;gap:9px;overflow:auto;max-height:470px}.empty{border:1px dashed var(--line);border-radius:18px;padding:28px 16px;text-align:center;color:var(--muted);font-size:12px;line-height:1.8;margin:auto 0}.history-item{padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025);cursor:pointer;transition:.2s}.history-item:hover{border-color:#a78bfa77;background:rgba(167,139,250,.07)}.history-exp{font:12px "DM Mono",monospace;color:var(--muted);overflow-wrap:anywhere}.history-res{font:17px "DM Mono",monospace;margin-top:6px}.history-bottom{margin-top:auto;padding-top:20px}.tip{font-size:11px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:17px}.tip b{color:var(--accent2);font-weight:600}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:#e9e5ff;color:#17142b;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){body{padding:14px}.app{grid-template-columns:1fr;max-width:520px}.calculator{padding:19px;border-radius:24px}.history{min-height:230px;border-radius:24px}.history-list{max-height:210px}.keypad{gap:7px}.key{height:58px;border-radius:14px;font-size:15px}.display{min-height:135px}.history-bottom{display:none}}
+@media(max-width:380px){.key{height:52px;font-size:14px}.calculator{padding:14px}.keypad{gap:6px}.top{margin-bottom:17px}}
+
+/* Mobile-first polish */
+html { -webkit-text-size-adjust: 100%; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+body { min-height: 100svh; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+.app { width: min(1080px, 100%); min-width: 0; }
+.calculator, .history { min-width: 0; }
+.result { max-width: 100%; }
+@media (max-width: 760px) {
+  body { display: block; padding: 12px; }
+  .app { display: flex; flex-direction: column; gap: 12px; width: min(520px, 100%); margin: 0 auto; }
+  .calculator { padding: clamp(14px, 4vw, 20px); border-radius: 25px; }
+  .top { margin-bottom: 16px; }
+  .display { min-height: 132px; padding: 17px 15px 14px; margin-bottom: 13px; border-radius: 19px; }
+  .expression { font-size: 14px; }
+  .result { font-size: clamp(32px, 9vw, 46px); }
+  .keypad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(5px, 1.7vw, 8px); }
+  .key { min-width: 0; height: clamp(49px, 12vw, 59px); border-radius: 13px; font-size: clamp(14px, 4vw, 17px); }
+  .key.small { font-size: clamp(11px, 3.1vw, 14px); }
+  .history { padding: 18px; border-radius: 22px; min-height: 180px; }
+  .history-list { max-height: 190px; }
+  .history-bottom { display: block; padding-top: 12px; }
+}
+@media (max-width: 390px) {
+  body { padding: 8px; }
+  .calculator { padding: 12px; }
+  .logo { width: 34px; height: 34px; }
+  .brand-name { font-size: 12px; }
+  .brand-sub { font-size: 9px; }
+  .icon-btn { width: 34px; height: 34px; }
+  .keypad { gap: 5px; }
+  .key { height: 48px; border-radius: 11px; }
+  .display { min-height: 120px; }
+  .history { padding: 15px; }
+}
+@media (max-height: 760px) and (max-width: 760px) {
+  .key { height: 46px; }
+  .display { min-height: 112px; }
+}
+
+
+/* Premium light / white background theme */
+:root {
+  --bg: #f4f6fb;
+  --panel: rgba(255,255,255,.94);
+  --panel2: #ffffff;
+  --text: #172033;
+  --muted: #778198;
+  --line: rgba(24,39,75,.10);
+  --accent: #7557e8;
+  --accent2: #12a995;
+  --key: #f0f2f8;
+  --shadow: 0 24px 70px rgba(37,48,79,.12);
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 5%, rgba(124,90,220,.10), transparent 36%),
+    radial-gradient(ellipse at 92% 90%, rgba(35,190,176,.09), transparent 34%),
+    #f4f6fb;
+  color: var(--text);
+}
+body:before {
+  opacity: .45;
+  background-image:
+    linear-gradient(rgba(48,62,100,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(48,62,100,.035) 1px, transparent 1px);
+}
+.calculator, .history {
+  background: rgba(255,255,255,.88);
+  border-color: rgba(24,39,75,.09);
+  box-shadow: 0 24px 70px rgba(37,48,79,.12);
+}
+.display {
+  background: linear-gradient(145deg, #ffffff, #f7f8fc);
+  border-color: rgba(24,39,75,.09);
+}
+.key {
+  background: #f0f2f8;
+  color: #202a40;
+  border-color: rgba(24,39,75,.07);
+  box-shadow: 0 2px 5px rgba(26,38,67,.025);
+}
+.key:hover { background: #e6e9f2; border-color: rgba(117,87,232,.25); }
+.key.utility { color: #078d80; background: #e8f8f5; }
+.key.operator { color: #6d50d7; background: #f0ecff; }
+.icon-btn { background: #f7f8fc; color: #68738b; border-color: rgba(24,39,75,.09); }
+.icon-btn:hover { color: #5f45c7; border-color: rgba(117,87,232,.35); }
+.history-item { background: #fafbfe; border-color: rgba(24,39,75,.08); }
+.history-item:hover { background: #f4f0ff; border-color: rgba(117,87,232,.3); }
+.history-exp { color: #778198; }
+.clear { color: #778198; }
+.tip { border-color: rgba(24,39,75,.09); }
+
+
+/* NOIR demo-match: bright glass, soft lavender/blue accents */
+:root{--bg:#f5f7ff;--panel:rgba(255,255,255,.92);--panel2:#fff;--text:#202744;--muted:#8992ad;--line:rgba(93,105,151,.13);--accent:#7866f2;--accent2:#55a7f6;--key:#f2f4fc;--shadow:0 24px 80px rgba(73,83,135,.13)}
+body{background:radial-gradient(ellipse at 8% 2%,rgba(133,119,255,.17),transparent 35%),radial-gradient(ellipse at 96% 95%,rgba(88,174,255,.15),transparent 36%),#f7f8fd;color:var(--text);padding:34px}
+body:before{opacity:.28;background-image:radial-gradient(rgba(115,126,175,.18) .7px,transparent .7px);background-size:18px 18px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+.app{width:min(1120px,100%);grid-template-columns:minmax(0,1.55fr) minmax(270px,.72fr);gap:22px;align-items:stretch}
+.calculator,.history{background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.95);border-radius:30px;box-shadow:0 22px 65px rgba(68,80,139,.12),inset 0 1px 0 #fff;backdrop-filter:blur(24px)}
+.calculator{padding:30px}
+.top{margin-bottom:24px}.brand{gap:13px}.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(140deg,#8b79ff,#58aaf9);color:white;font-size:21px;box-shadow:0 9px 22px rgba(119,105,244,.28)}
+.brand-name{font-size:16px;letter-spacing:.12em;color:#242b49}.brand-tag{font-size:9px;letter-spacing:.13em;color:#7c83a0;background:#f0efff;border-radius:6px;padding:4px 6px;margin-left:4px;vertical-align:2px}.brand-sub{font-size:9px;letter-spacing:.13em;color:#9aa2ba}
+.top-actions{gap:9px}.icon-btn{width:40px;height:40px;border-radius:14px;background:#f7f8ff;color:#7f88a7;border:1px solid #e9ebf5;box-shadow:0 3px 10px rgba(55,66,112,.04)}
+.display{min-height:178px;padding:24px 25px 18px;border:1px solid #e9eafd;border-radius:24px;background:linear-gradient(145deg,#fff 15%,#f8f8ff 100%);box-shadow:inset 0 2px 8px rgba(102,111,170,.035),0 8px 22px rgba(84,93,147,.045);margin-bottom:20px}
+.expression{font-size:15px;color:#929bb4}.result{font-size:clamp(42px,5.2vw,60px);font-weight:600;letter-spacing:-.065em;color:#252b4b;margin-top:12px}.display-foot{font-size:9px;letter-spacing:.14em;color:#9aa2ba}.display-foot span:first-child{color:#7767e9;background:#f0efff;padding:5px 9px;border-radius:7px}
+.keypad{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.key{height:66px;border-radius:17px;background:linear-gradient(180deg,#fff,#f2f4fb);color:#303855;border:1px solid #e9ecf6;box-shadow:0 4px 10px rgba(59,72,125,.055);font-size:17px;font-weight:700}.key:hover{background:#f0efff;border-color:#d8d2ff;transform:translateY(-2px);box-shadow:0 8px 16px rgba(107,96,215,.1)}
+.key.utility{color:#5e69bb;background:linear-gradient(180deg,#f5f4ff,#eeefff);border-color:#e8e6ff}.key.operator{color:#fff;background:linear-gradient(145deg,#8a79f5,#6e8df5);border:0;box-shadow:0 7px 16px rgba(119,111,235,.2)}.key.operator:hover{background:linear-gradient(145deg,#7968ed,#5e80ee)}.key.equal{color:#fff;background:linear-gradient(135deg,#806ef4,#55a9f5);box-shadow:0 10px 22px rgba(105,126,239,.3);font-size:24px}.key.equal:hover{filter:brightness(1.04)}.key.zero{grid-column:span 2}
+.history{padding:27px;min-height:100%;background:rgba(255,255,255,.78)}.history-head{margin-bottom:24px}.history h2{font-size:12px;letter-spacing:.14em;color:#4b5475}.clear{font-size:10px;color:#8c94ad}.history-list{gap:11px;max-height:500px}.empty{border:1px dashed #dfe3f2;background:#fafaff;border-radius:18px;color:#9aa2ba;padding:30px 16px}.history-item{padding:15px;border:1px solid #eceefa;border-radius:16px;background:#fbfbff;box-shadow:0 3px 10px rgba(64,76,130,.035)}.history-item:hover{background:#f4f2ff;border-color:#dcd6ff}.history-exp{color:#929bb4;font-size:11px}.history-res{font-size:18px;color:#333b5b}.tip{border-color:#eceefa;color:#929bb4}.tip b{color:#7567e9}
+.toast{background:#292f50;color:#fff;box-shadow:0 8px 25px rgba(28,35,70,.2)}
+@media(max-width:760px){body{padding:12px;background-color:#f7f8fd}.app{gap:13px}.calculator{padding:clamp(14px,4vw,21px);border-radius:25px}.history{padding:19px;border-radius:23px}.keypad{gap:7px}.key{height:clamp(49px,12vw,60px);border-radius:14px}.display{min-height:140px;padding:18px 16px}.result{font-size:clamp(34px,9vw,48px)}.history-list{max-height:220px}}
+@media(max-width:390px){.key{height:47px;border-radius:11px}.calculator{padding:12px}.brand-tag{display:none}.display{min-height:122px}.history{padding:15px}}
+
+
+/* FINAL PALETTE: matched to the NOIR demo — one consistent deep-navy text tone,
+   vivid violet primary actions, and blue/cyan result action. */
+:root{
+  --bg:#f7f8ff; --panel:#ffffff; --panel2:#ffffff;
+  --text:#17172f; --muted:#777b98; --line:#e5e7f5;
+  --accent:#8b20f5; --accent2:#168ff5; --key:#f5f6fc;
+  --shadow:0 18px 48px rgba(45,42,105,.12);
+}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(137,31,245,.09),transparent 35%),radial-gradient(ellipse at 88% 88%,rgba(22,143,245,.10),transparent 36%),#f7f8ff;color:#17172f}
+.calculator,.history{background:rgba(255,255,255,.94);border:1px solid #e6e8f7;box-shadow:0 18px 48px rgba(45,42,105,.12),inset 0 1px 0 #fff}
+.brand-name,.result,.history-res,.key{color:#17172f}
+.logo{background:linear-gradient(135deg,#a51cff 0%,#7628f4 55%,#168ff5 100%);color:#fff;box-shadow:0 8px 22px rgba(132,35,244,.28)}
+.brand-tag,.display-foot span:first-child{color:#7d20e9;background:#f1e8ff}
+.icon-btn{background:#fff;color:#292943;border:1px solid #e5e7f4;box-shadow:0 4px 12px rgba(42,43,91,.08)}
+.icon-btn:hover{color:#8b20f5;border-color:#cdaaff}
+.display{background:linear-gradient(125deg,#f5f2ff 0%,#edf5ff 58%,#e7f8ff 100%);border:1px solid #dce4ff;box-shadow:inset 0 2px 9px rgba(94,95,170,.05),0 8px 22px rgba(84,93,147,.05)}
+.expression{color:#555a78}.result{color:#17172f}
+.key{background:linear-gradient(180deg,#fff 0%,#f1f3fb 100%);border:1px solid #e0e4f3;box-shadow:0 4px 9px rgba(38,43,91,.10);color:#17172f}
+.key:hover{background:#f1edff;border-color:#d7c2ff;box-shadow:0 7px 15px rgba(111,63,214,.13)}
+.key.utility{color:#252342;background:linear-gradient(180deg,#f8f6ff,#eceaff);border-color:#e2ddff}
+.key.operator{color:#fff;background:linear-gradient(135deg,#a51cff 0%,#7628f4 60%,#514cf5 100%);border:0;box-shadow:0 7px 16px rgba(126,37,230,.25)}
+.key.operator:hover{background:linear-gradient(135deg,#9415ee,#6930ec 60%,#3d5af4)}
+.key.equal{color:#fff;background:linear-gradient(155deg,#8f20f4 0%,#4778f5 52%,#11bde9 100%);box-shadow:0 10px 22px rgba(75,104,235,.30);border:0}
+.history{background:rgba(255,255,255,.9)}
+.history h2{color:#17172f}.clear{color:#777b98}.history-item{background:#fff;border:1px solid #e8e9f5}.history-item:hover{background:#f5f0ff;border-color:#d8c6ff}.history-exp{color:#777b98}.history-res{color:#17172f}
+.tip{border-color:#e8e9f5;color:#777b98}.tip b{color:#8b20f5}
+.toast{background:#17172f;color:#fff}
+
+
+/* Compact history drawer and simplified Calculator branding */
+.app{grid-template-columns:minmax(0,1fr);width:min(620px,100%)}
+.brand-name{font-size:20px;letter-spacing:-.035em;text-transform:none;color:#17172f}
+.brand-sub,.brand-tag{display:none!important}
+.logo{font-size:20px}
+.history{display:none;position:fixed;z-index:30;top:50%;left:50%;transform:translate(-50%,-50%);width:min(390px,calc(100vw - 28px));max-height:min(78vh,650px);min-height:250px;padding:24px;border-radius:25px;overflow:auto;background:rgba(255,255,255,.98);box-shadow:0 28px 90px rgba(31,35,78,.24)}
+.history.open{display:flex}
+.history-backdrop{display:none;position:fixed;inset:0;z-index:29;background:rgba(28,31,58,.22);backdrop-filter:blur(4px)}
+.history-backdrop.show{display:block}
+.history-toggle{height:38px;padding:0 14px;border:1px solid #e2e5f4;border-radius:12px;background:linear-gradient(135deg,#f4f0ff,#eef5ff);color:#39345f;font:700 12px Manrope,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(80,75,150,.08)}
+.history-toggle:hover{border-color:#c9baff;background:#f2edff}
+@media(max-width:760px){.app{display:flex;flex-direction:column;width:min(520px,100%)}.history{min-height:250px}.history-toggle{height:36px;padding:0 11px}}
+
+</style>
+</head>
+<body>
+<main class="app">
+<section class="calculator">
+  <header class="top">
+    <div class="brand"><div class="logo">▦</div><div><div class="brand-name">Calculator</div></div></div>
+    <div class="top-actions"><button class="history-toggle" id="historyToggle" type="button" aria-expanded="false">☷ History</button><button class="icon-btn" id="copyBtn" title="Copy result">⧉</button><button class="icon-btn" id="themeBtn" title="Change accent">◐</button></div>
+  </header>
+  <section class="display" aria-live="polite">
+    <div class="expression" id="expression">Ready when you are</div>
+    <div class="result" id="result">0</div>
+    <div class="display-foot"><span id="mode">DEG MODE</span><span>READY TO CALCULATE</span></div>
+  </section>
+  <section class="keypad" id="keypad">
+    <button class="key utility small" data-action="clear">AC</button><button class="key utility" data-action="delete">DEL</button><button class="key utility" data-value="(">(</button><button class="key utility" data-value=")">)</button><button class="key operator" data-value="÷">÷</button>
+    <button class="key small" data-value="sin(">sin</button><button class="key small" data-value="cos(">cos</button><button class="key small" data-value="tan(">tan</button><button class="key small" data-value="√(">√</button><button class="key operator" data-value="×">×</button>
+    <button class="key small" data-value="ln(">ln</button><button class="key small" data-value="log(">log</button><button class="key small" data-value="π">π</button><button class="key small" data-value="^">xʸ</button><button class="key operator" data-value="−">−</button>
+    <button class="key" data-value="7">7</button><button class="key" data-value="8">8</button><button class="key" data-value="9">9</button><button class="key utility" data-value="%">%</button><button class="key operator" data-value="+">+</button>
+    <button class="key" data-value="4">4</button><button class="key" data-value="5">5</button><button class="key" data-value="6">6</button><button class="key utility" data-value="!">x!</button><button class="key operator" data-action="sign">±</button>
+    <button class="key" data-value="1">1</button><button class="key" data-value="2">2</button><button class="key" data-value="3">3</button><button class="key utility" data-value="Ans">Ans</button><button class="key equal" data-action="equals">=</button>
+    <button class="key zero" data-value="0">0</button><button class="key" data-value=".">.</button><button class="key utility" data-value="e">e</button><button class="key utility small" data-action="mode">DEG/RAD</button>
+  </section>
+</section>
+<aside class="history">
+  <div class="history-head"><h2>RECENT ACTIVITY</h2><button class="clear" id="clearHistory">CLEAR ALL</button></div>
+  <div class="history-list" id="historyList"><div class="empty">Your calculations will appear here.<br>Make a move to get started ✦</div></div>
+  <div class="history-bottom"><div class="tip"><b>QUICK TIP</b><br>Use your keyboard for faster input. Press <b>Enter</b> to calculate and <b>Esc</b> to clear.</div></div>
+</aside>
+</main>
+<div class="history-backdrop" id="historyBackdrop"></div>
+<div class="toast" id="toast">Copied to clipboard</div>
+<script>
+(() => {
+ const $=id=>document.getElementById(id), expression=$('expression'), result=$('result'), historyList=$('historyList');
+ let input='', answer=0, isRad=false, justSolved=false, history=[];
+ const themes=[['#a78bfa','#5eead4'],['#fb7185','#fbbf24'],['#60a5fa','#34d399'],['#f472b6','#c4b5fd']];
+ let theme=0;
+ const pretty=s=>s.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+ function render(){expression.textContent=input?pretty(input):'Ready when you are';result.textContent=input||justSolved?result.textContent:'0';}
+ function showValue(v){result.textContent=v;result.scrollLeft=result.scrollWidth;}
+ function add(v){
+   if(justSolved && /[0-9.(πe]/.test(v) && !['+','−','×','÷','^','%','!'].includes(v)) input='';
+   justSolved=false;
+   if(v==='Ans') v=String(answer);
+   if(v==='π') v='π'; if(v==='e') v='e';
+   input+=v; expression.textContent=pretty(input); showValue(input||'0');
+ }
+ function clear(){input='';justSolved=false;expression.textContent='Ready when you are';showValue('0');}
+ function del(){input=input.slice(0,-1);justSolved=false;expression.textContent=pretty(input)||'Ready when you are';showValue(input||'0');}
+ function factorial(n){if(n<0||!Number.isInteger(n)||n>170)throw Error('Factorial needs a whole number from 0 to 170');let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+ function calculate(){
+   if(!input.trim())return;
+   try{
+     let s=input.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'Math.PI').replace(/\be\b/g,'Math.E');
+     s=s.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+     s=s.replace(/√\(/g,'Math.sqrt(').replace(/sin\(/g,'SIN(').replace(/cos\(/g,'COS(').replace(/tan\(/g,'TAN(').replace(/log\(/g,'Math.log10(').replace(/ln\(/g,'Math.log(');
+     s=s.replace(/\^/g,'**').replace(/(\d+(?:\.\d+)?|\))!/g,'factorial($1)');
+     s=s.replace(/SIN\(/g,isRad?'Math.sin(':'Math.sin((Math.PI/180)*').replace(/COS\(/g,isRad?'Math.cos(':'Math.cos((Math.PI/180)*').replace(/TAN\(/g,isRad?'Math.tan(':'Math.tan((Math.PI/180)*');
+     // Close the extra degree-conversion parenthesis before each matching function close.
+     if(!isRad)s=s.replace(/(Math\.(?:sin|cos|tan)\(\(Math\.PI\/180\)\*[^()]*)\)/g,'$1))');
+     if(!/^[0-9+\-*/().,\sA-Za-z!*]+$/.test(s))throw Error('Invalid expression');
+     const value=Function('factorial','return ('+s+')')(factorial);
+     if(typeof value!=='number'||!Number.isFinite(value))throw Error('Math error');
+     const rounded=Number(value.toPrecision(12)); answer=rounded;
+     const shown=String(rounded);
+     const old=input; history.unshift({exp:old,res:shown});history=history.slice(0,12);drawHistory();
+     expression.textContent=pretty(old)+' =';showValue(shown);input=shown;justSolved=true;
+   }catch(e){showValue(e.message==='Math error'?'Math error':'Invalid input');}
+ }
+ function drawHistory(){historyList.innerHTML='';if(!history.length){historyList.innerHTML='<div class="empty">Your calculations will appear here.<br>Make a move to get started ✦</div>';return;}
+ history.forEach((h,i)=>{const el=document.createElement('div');el.className='history-item';el.innerHTML='<div class="history-exp"></div><div class="history-res"></div>';el.querySelector('.history-exp').textContent=pretty(h.exp);el.querySelector('.history-res').textContent='= '+h.res;el.addEventListener('click',()=>{input=h.res;justSolved=false;expression.textContent=pretty(input);showValue(input)});historyList.appendChild(el);});}
+ $('keypad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.action,v=b.dataset.value;if(a==='clear')clear();else if(a==='delete')del();else if(a==='equals')calculate();else if(a==='sign'){if(input)input=input.startsWith('-')?input.slice(1):'-('+input+')';expression.textContent=pretty(input);showValue(input||'0');}else if(a==='mode'){isRad=!isRad;$('mode').textContent=isRad?'RAD MODE':'DEG MODE';}else if(v)add(v);});
+ $('clearHistory').onclick=()=>{history=[];drawHistory()};
+ const historyPanel=document.querySelector('.history'), historyToggle=$('historyToggle'), historyBackdrop=$('historyBackdrop');
+ function toggleHistory(force){const open=typeof force==='boolean'?force:!historyPanel.classList.contains('open');historyPanel.classList.toggle('open',open);historyBackdrop.classList.toggle('show',open);historyToggle.setAttribute('aria-expanded',String(open));}
+ historyToggle.addEventListener('click',()=>toggleHistory());historyBackdrop.addEventListener('click',()=>toggleHistory(false));
+ $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(result.textContent);toast('Copied result')}catch{toast('Clipboard unavailable')}};
+ $('themeBtn').onclick=()=>{theme=(theme+1)%themes.length;document.documentElement.style.setProperty('--accent',themes[theme][0]);document.documentElement.style.setProperty('--accent2',themes[theme][1]);toast('Accent updated')};
+ function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1500)}
+ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;if(/^[0-9.]$/.test(k))add(k);else if(k==='+')add('+');else if(k==='-')add('−');else if(k==='*')add('×');else if(k==='/'){e.preventDefault();add('÷')}else if(k==='('||k===')')add(k);else if(k==='^')add('^');else if(k==='%')add('%');else if(k==='Enter'||k==='='){e.preventDefault();calculate()}else if(k==='Backspace')del();else if(k==='Escape'){if(historyPanel.classList.contains('open'))toggleHistory(false);else clear();}});
+})();
+</script>
+</body>
+</html>
